@@ -1,0 +1,2 @@
+numpy==2.4.2
+torchvision==0.25.0
