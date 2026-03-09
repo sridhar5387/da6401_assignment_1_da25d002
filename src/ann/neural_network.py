@@ -16,6 +16,7 @@ class NeuralNetwork:
         self.n_input = 784
         self.n_output = 10
         self.num_layers = cli_args.num_layers
+        self.weight_init = cli_args.weight_init
 
         if len(cli_args.hidden_size) == 1:
             self.n_hidden = [cli_args.hidden_size[0]] * self.num_layers
@@ -24,10 +25,10 @@ class NeuralNetwork:
         else:
             raise ValueError("hidden_size must be either a single integer or a list of integers with length equal to num_layers")
 
-        self.layers = [NeuralLayer(self.n_input, self.n_hidden[0])]
+        self.layers = [NeuralLayer(self.n_input, self.n_hidden[0], initialization=self.weight_init)]
         for i in range(self.num_layers-1):
-            self.layers.append(NeuralLayer(self.n_hidden[i], self.n_hidden[i+1]))
-        self.layers.append(NeuralLayer(self.n_hidden[-1], self.n_output))
+            self.layers.append(NeuralLayer(self.n_hidden[i], self.n_hidden[i+1], initialization=self.weight_init))
+        self.layers.append(NeuralLayer(self.n_hidden[-1], self.n_output, initialization=self.weight_init))
 
         if cli_args.activation == 'relu':
             self.activation = activations.relu
@@ -56,6 +57,15 @@ class NeuralNetwork:
         X is shape (b, D_in) and output is shape (b, D_out).
         b is batch size, D_in is input dimension, D_out is output dimension.
         """
+
+        if self.optimizer == 'nag':
+            for layer in self.layers:
+                if not hasattr(layer, 'v_W'):
+                    layer.v_W = np.zeros_like(layer.W)
+                    layer.v_b = np.zeros_like(layer.b)
+                layer.W -= 0.9 * layer.v_W
+                layer.b -= 0.9 * layer.v_b
+
         self.z = []
         self.a = []
         self.a.append(X)
@@ -132,15 +142,10 @@ class NeuralNetwork:
 
         if self.optimizer == 'nag':
             for (i, layer) in enumerate(self.layers[::-1]):
-                if not hasattr(layer, 'v_W'):
-                    layer.v_W = np.zeros_like(layer.W)
-                    layer.v_b = np.zeros_like(layer.b)
-                v_W_prev = layer.v_W.copy()
-                v_b_prev = layer.v_b.copy()
                 layer.v_W = 0.9 * layer.v_W + self.lr * self.grad_W[i]
                 layer.v_b = 0.9 * layer.v_b + self.lr * self.grad_b[i]
-                layer.W -= -0.9 * v_W_prev + (1 + 0.9) * layer.v_W
-                layer.b -= -0.9 * v_b_prev + (1 + 0.9) * layer.v_b
+                layer.W -= layer.v_W
+                layer.b -= layer.v_b
 
         if self.optimizer == 'rmsprop':
             for (i, layer) in enumerate(self.layers[::-1]):
