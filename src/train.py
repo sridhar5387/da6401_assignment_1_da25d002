@@ -25,7 +25,13 @@ def parse_arguments():
 def __main__():
     cli_args = parse_arguments()
     model = NeuralNetwork(cli_args)
-    (X_train, y_train), (X_test, y_test) = keras.datasets.mnist.load_data() 
+
+    if cli_args.dataset == 'mnist':
+        (X_train, y_train), (X_test, y_test) = keras.datasets.mnist.load_data() 
+
+    else:
+        (X_train, y_train), (X_test, y_test) = keras.datasets.fashion_mnist.load_data()
+
     X_train = X_train.reshape(-1, 28*28).astype('float32') / 255.0
     X_test = X_test.reshape(-1, 28*28).astype('float32') / 255.0
     model.train(X_train, y_train, epochs=cli_args.epochs, batch_size=cli_args.batch_size)

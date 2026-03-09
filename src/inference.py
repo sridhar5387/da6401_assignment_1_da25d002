@@ -54,7 +54,11 @@ def main():
     weights = load_model(cli_args.model_path)
     model.set_weights(weights)
 
-    _, (X_test, y_test) = keras.datasets.mnist.load_data() 
+    if cli_args.dataset == 'mnist':
+        _, (X_test, y_test) = keras.datasets.mnist.load_data() 
+    else:
+        _, (X_test, y_test) = keras.datasets.fashion_mnist.load_data()
+
     X_test = X_test.reshape(-1, 28*28).astype('float32') / 255.0
     results = model.evaluate(X_test, y_test)
 
