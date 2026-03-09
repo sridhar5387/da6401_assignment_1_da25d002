@@ -79,8 +79,15 @@ class NeuralNetwork:
 
         # Backprop through layers in reverse; collect grads so that index 0 = last layer
         n = len(y_true)
-        dlogits = activations.softmax(y_pred)/n
-        dlogits[range(n), y_true] -= 1/n
+        if self.cli_args.objective == 'cross_entropy':
+            dlogits = activations.softmax(y_pred)/n
+            dlogits[np.arange(n), y_true] -= 1/n
+
+        if self.cli_args.objective == 'mse':
+            probs = activations.softmax(y_pred)
+            one_hot_labels = np.zeros_like(probs)
+            one_hot_labels[np.arange(n), y_true] = 1
+            dlogits = 2 * (probs - one_hot_labels) / n
 
         grad_W_list.append((self.a[-1].T) @ dlogits)
         grad_b_list.append(dlogits.sum(axis=0))
