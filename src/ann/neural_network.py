@@ -158,7 +158,7 @@ class NeuralNetwork:
                 layer.W -= self.lr * self.grad_W[i] / (np.sqrt(layer.s_W) + 1e-8)
                 layer.b -= self.lr * self.grad_b[i] / (np.sqrt(layer.s_b) + 1e-8)
 
-    def train(self, X_train, y_train, epochs=1, batch_size=32, wandb_run=None):
+    def train(self, X_train, y_train, epochs=1, batch_size=32, X_test=None, y_test=None, wandb_run=None):
         for epoch in range(epochs):
             for i in range(0, len(X_train), batch_size):
                 X_batch = X_train[i:i+batch_size]
@@ -167,11 +167,14 @@ class NeuralNetwork:
                 logits = self.forward(X_batch)
                 self.backward(y_batch, logits)
                 self.update_weights()
-            metrics = self.evaluate(X_train, y_train)
-            print(f'Epoch {epoch+1}/{epochs}, Loss: {metrics["loss"]:.4f}, Accuracy: {metrics["accuracy"]:.4f}, Precision: {metrics["precision"]:.4f}, Recall: {metrics["recall"]:.4f}, F1 Score: {metrics["f1"]:.4f}')
-            if wandb_run is not None:
-                wandb_run.log({'epoch': epoch+1, 'loss': metrics['loss'], 'accuracy': metrics['accuracy'], 'precision': metrics['precision'], 'recall': metrics['recall'], 'f1': metrics['f1']})
-                
+            train_metrics = self.evaluate(X_train, y_train)
+            print(f'Epoch {epoch+1}/{epochs}, Loss: {train_metrics["loss"]:.4f}, Accuracy: {train_metrics["accuracy"]:.4f}, Precision: {train_metrics["precision"]:.4f}, Recall: {train_metrics["recall"]:.4f}, F1 Score: {train_metrics["f1"]:.4f}')
+            if wandb_run is not None:  
+                wandb_run.log({'epoch': epoch+1, 'loss': train_metrics['loss'], 'accuracy': train_metrics['accuracy'], 'precision': train_metrics['precision'], 'recall': train_metrics['recall'], 'f1': train_metrics['f1']})
+                if X_test is not None and y_test is not None:
+                    test_metrics = self.evaluate(X_test, y_test)
+                    wandb_run.log({'test_loss': test_metrics['loss'], 'test_accuracy': test_metrics['accuracy'], 'test_precision': test_metrics['precision'], 'test_recall': test_metrics['recall'], 'test_f1': test_metrics['f1']})   
+                    
     def evaluate(self, X, y):
         logits = self.forward(X)
         loss = cross_entropy(logits, y)
