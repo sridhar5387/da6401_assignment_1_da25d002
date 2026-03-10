@@ -1,5 +1,0 @@
-2026-03-10 11:00:15,289 INFO    MainThread:28500 [wandb_init.py:setup_run_log_directory():717] Logging user logs to c:\Main\IIT (PhD)\Courses\Semester 2\DA6401\Assignments\Assignment-1\da25d002_assignment_1\notebooks\wandb\run-20260310_110015-o58at5y0\logs\debug.log
-2026-03-10 11:00:15,289 INFO    MainThread:28500 [wandb_init.py:setup_run_log_directory():718] Logging internal logs to c:\Main\IIT (PhD)\Courses\Semester 2\DA6401\Assignments\Assignment-1\da25d002_assignment_1\notebooks\wandb\run-20260310_110015-o58at5y0\logs\debug-internal.log
-2026-03-10 11:00:15,289 INFO    MainThread:28500 [wandb_init.py:init():844] calling init triggers
-2026-03-10 11:00:15,289 INFO    MainThread:28500 [wandb_init.py:init():849] wandb.init called with sweep_config: {}
-config: {'_wandb': {}}
