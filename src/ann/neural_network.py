@@ -175,9 +175,8 @@ class NeuralNetwork:
                 print(f'Epoch {epoch+1}/{epochs}, Train Loss: {train_metrics["loss"]:.4f}, Train F1 Score: {train_metrics["f1"]:.4f}')
             
             if wandb_run is not None:  
-                wandb_run.log({'epoch': epoch+1, 'train_loss': train_metrics['loss'], 'train_accuracy': train_metrics['accuracy'], 'f1': train_metrics['f1']})
-                test_metrics = self.evaluate(X_test, y_test)
-                wandb_run.log({'test_accuracy': test_metrics['accuracy'], 'test_f1': test_metrics['f1']}) 
+                wandb_run.log({'epoch': epoch+1, 'train_loss': train_metrics['loss'], 'train_accuracy': train_metrics['accuracy'], 'train_f1': train_metrics['f1'], 
+                               'test_loss': test_metrics['loss'], 'test_accuracy': test_metrics['accuracy'], 'test_f1': test_metrics['f1'], 'grad_norm': np.linalg.norm(self.grad_W[-1])}) 
 
         if wandb_run is not None:
             final_metrics = self.evaluate(X_test, y_test)
