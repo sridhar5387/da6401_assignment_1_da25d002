@@ -45,6 +45,7 @@ class NeuralNetwork:
         else:
             raise ValueError("Unsupported activation function")
         
+        self.objective = cli_args.objective
         self.optimizer = cli_args.optimizer
         self.lr = cli_args.learning_rate
 
@@ -89,11 +90,11 @@ class NeuralNetwork:
 
         # Backprop through layers in reverse; collect grads so that index 0 = last layer
         n = len(y_true)
-        if self.cli_args.objective == 'cross_entropy':
+        if self.objective == 'cross_entropy':
             dlogits = activations.softmax(y_pred)/n
             dlogits[np.arange(n), y_true] -= 1/n
 
-        if self.cli_args.objective == 'mse':
+        if self.objective == 'mse':
             probs = activations.softmax(y_pred)
             one_hot_labels = np.zeros_like(probs)
             one_hot_labels[np.arange(n), y_true] = 1
