@@ -157,7 +157,7 @@ class NeuralNetwork:
                 layer.W -= self.lr * self.grad_W[i] / (np.sqrt(layer.s_W) + 1e-8)
                 layer.b -= self.lr * self.grad_b[i] / (np.sqrt(layer.s_b) + 1e-8)
 
-    def train(self, X_train, y_train, epochs=1, batch_size=32):
+    def train(self, X_train, y_train, epochs=1, batch_size=32, wandb_run=None):
         for epoch in range(epochs):
             for i in range(0, len(X_train), batch_size):
                 X_batch = X_train[i:i+batch_size]
@@ -168,7 +168,9 @@ class NeuralNetwork:
                 self.update_weights()
             metrics = self.evaluate(X_train, y_train)
             print(f'Epoch {epoch+1}/{epochs}, Loss: {metrics["loss"]:.4f}, Accuracy: {metrics["accuracy"]:.4f}, Precision: {metrics["precision"]:.4f}, Recall: {metrics["recall"]:.4f}, F1 Score: {metrics["f1"]:.4f}')
-
+            if wandb_run is not None:
+                wandb_run.log({'epoch': epoch+1, 'loss': metrics['loss'], 'accuracy': metrics['accuracy'], 'precision': metrics['precision'], 'recall': metrics['recall'], 'f1': metrics['f1']})
+                
     def evaluate(self, X, y):
         logits = self.forward(X)
         loss = cross_entropy(logits, y)
@@ -190,7 +192,7 @@ class NeuralNetwork:
             r = recall_scores[i]
             f1_scores[i] = (2 * p * r / (p + r)) if (p + r) > 0 else 0.0
 
-        return {'logits':logits, 'loss':loss, 'accuracy':accuracy, 'precision':np.mean(precision_scores), 'recall':np.mean(recall_scores), 'f1':np.mean(f1_scores)}
+        return {'loss':loss, 'accuracy':accuracy, 'precision':np.mean(precision_scores), 'recall':np.mean(recall_scores), 'f1':np.mean(f1_scores)}
 
     def get_weights(self):
         d = {}

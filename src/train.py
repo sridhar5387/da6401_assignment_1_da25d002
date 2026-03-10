@@ -1,6 +1,7 @@
 import argparse
 import numpy as np
 import keras
+import wandb
 from ann.neural_network import NeuralNetwork
 
 
@@ -24,6 +25,12 @@ def parse_arguments():
 
 def __main__():
     cli_args = parse_arguments()
+
+    # optional wandb integration - project name from CLI
+    wandb_run = None
+    if cli_args.wandb_project is not None:
+        wandb_run = wandb.init(project=cli_args.wandb_project, config=vars(cli_args))
+
     model = NeuralNetwork(cli_args)
 
     if cli_args.dataset == 'mnist':
@@ -34,11 +41,11 @@ def __main__():
 
     X_train = X_train.reshape(-1, 28*28).astype('float32') / 255.0
     X_test = X_test.reshape(-1, 28*28).astype('float32') / 255.0
-    model.train(X_train, y_train, epochs=cli_args.epochs, batch_size=cli_args.batch_size)
+    model.train(X_train, y_train, epochs=cli_args.epochs, batch_size=cli_args.batch_size, wandb_run=wandb_run)
     results = model.evaluate(X_test, y_test)
     print("Performance on test set:")
     print(f"Loss: {results['loss']:.4f}, Accuracy: {results['accuracy']:.4f}, Precision: {results['precision']:.4f}, Recall: {results['recall']:.4f}, F1 score: {results['f1']:.4f}")
-
+    
     if cli_args.model_path is not None:
         weights = model.get_weights()
         np.save(cli_args.model_path, weights)
