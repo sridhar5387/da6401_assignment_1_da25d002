@@ -121,8 +121,6 @@ class NeuralNetwork:
             self.grad_W[i] = gw
             self.grad_b[i] = gb
 
-        #print("Shape of grad_Ws:", self.grad_W.shape, self.grad_W[1].shape)
-        #print("Shape of grad_bs:", self.grad_b.shape, self.grad_b[1].shape)
         return self.grad_W, self.grad_b
 
     def update_weights(self):
@@ -167,13 +165,19 @@ class NeuralNetwork:
                 logits = self.forward(X_batch)
                 self.backward(y_batch, logits)
                 self.update_weights()
+
             train_metrics = self.evaluate(X_train, y_train)
-            print(f'Epoch {epoch+1}/{epochs}, Loss: {train_metrics["loss"]:.4f}, Accuracy: {train_metrics["accuracy"]:.4f}, Precision: {train_metrics["precision"]:.4f}, Recall: {train_metrics["recall"]:.4f}, F1 Score: {train_metrics["f1"]:.4f}')
+
+            if X_test is not None and y_test is not None:
+                test_metrics = self.evaluate(X_test, y_test)
+                print(f'Epoch {epoch+1}/{epochs}, Train Loss: {train_metrics["loss"]:.4f}, Train F1 Score: {train_metrics["f1"]:.4f}, Test Loss: {test_metrics["loss"]:.4f}, Test F1 Score: {test_metrics["f1"]:.4f}')
+            else:
+                print(f'Epoch {epoch+1}/{epochs}, Train Loss: {train_metrics["loss"]:.4f}, Train F1 Score: {train_metrics["f1"]:.4f}')
+            
             if wandb_run is not None:  
                 wandb_run.log({'epoch': epoch+1, 'train_loss': train_metrics['loss'], 'train_accuracy': train_metrics['accuracy'], 'f1': train_metrics['f1']})
-                if X_test is not None and y_test is not None:
-                    test_metrics = self.evaluate(X_test, y_test)
-                    wandb_run.log({'test_accuracy': test_metrics['accuracy'], 'test_f1': test_metrics['f1']}) 
+                test_metrics = self.evaluate(X_test, y_test)
+                wandb_run.log({'test_accuracy': test_metrics['accuracy'], 'test_f1': test_metrics['f1']}) 
 
         if wandb_run is not None:
             final_metrics = self.evaluate(X_test, y_test)
