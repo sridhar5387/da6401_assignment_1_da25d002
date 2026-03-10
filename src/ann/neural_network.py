@@ -170,10 +170,14 @@ class NeuralNetwork:
             train_metrics = self.evaluate(X_train, y_train)
             print(f'Epoch {epoch+1}/{epochs}, Loss: {train_metrics["loss"]:.4f}, Accuracy: {train_metrics["accuracy"]:.4f}, Precision: {train_metrics["precision"]:.4f}, Recall: {train_metrics["recall"]:.4f}, F1 Score: {train_metrics["f1"]:.4f}')
             if wandb_run is not None:  
-                wandb_run.log({'epoch': epoch+1, 'loss': train_metrics['loss'], 'accuracy': train_metrics['accuracy'], 'precision': train_metrics['precision'], 'recall': train_metrics['recall'], 'f1': train_metrics['f1']})
+                wandb_run.log({'epoch': epoch+1, 'train_loss': train_metrics['loss'], 'train_accuracy': train_metrics['accuracy'], 'f1': train_metrics['f1']})
                 if X_test is not None and y_test is not None:
                     test_metrics = self.evaluate(X_test, y_test)
-                    wandb_run.log({'test_loss': test_metrics['loss'], 'test_accuracy': test_metrics['accuracy'], 'test_precision': test_metrics['precision'], 'test_recall': test_metrics['recall'], 'test_f1': test_metrics['f1']})   
+                    wandb_run.log({'test_accuracy': test_metrics['accuracy'], 'test_f1': test_metrics['f1']}) 
+
+        if wandb_run is not None:
+            final_metrics = self.evaluate(X_test, y_test)
+            wandb_run.log({'final_test_accuracy': final_metrics['accuracy'], 'final_test_f1': final_metrics['f1']})  
                     
     def evaluate(self, X, y):
         logits = self.forward(X)
